@@ -5,3 +5,5 @@ backend/data/model/*.pt filter=lfs diff=lfs merge=lfs -text
 # repository-language calculation so the bar reflects first-party code.
 frontend/drawio/** linguist-vendored
 frontend/vendor/** linguist-vendored
+# Keep the bytes listed in frontend/vendor/SHA256SUMS across platforms.
+frontend/vendor/*.js text eol=lf

@@ -9,7 +9,7 @@
  */
 
 import { readFile, readdir } from 'node:fs/promises';
-import { extname, join, resolve, dirname } from 'node:path';
+import { extname, join, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -127,7 +127,7 @@ const required = [
   'styles/tokens.css', 'styles/base.css', 'styles/components.css',
   'styles/layout.css', 'styles/views.css', 'styles/responsive.css',
 ];
-const relative = files.map((file) => file.slice(src.length + 1));
+const relative = files.map((file) => file.slice(src.length + 1).split(sep).join('/'));
 for (const name of required) {
   if (!relative.includes(name)) fail(`缺少 V2 文件：frontend/src/${name}`);
 }
