@@ -4,9 +4,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const frontend = resolve(root, 'frontend');
-const output = resolve(frontend, 'dist');
+const isolatedOutput = process.argv[2];
+const output = isolatedOutput === undefined ? resolve(frontend, 'dist') : resolve(isolatedOutput);
 
-await rm(output, { recursive: true, force: true });
+if (isolatedOutput === undefined) {
+  await rm(output, { recursive: true, force: true });
+} else if ((await readdir(output)).length !== 0) {
+  throw new Error(`Build output directory must be empty: ${output}`);
+}
 await mkdir(output, { recursive: true });
 await cp(resolve(frontend, 'src'), resolve(output, 'src'), { recursive: true });
 await cp(resolve(frontend, 'vendor'), resolve(output, 'vendor'), { recursive: true });

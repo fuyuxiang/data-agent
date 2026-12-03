@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import signal
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -10,13 +12,25 @@ from backend import create_app
 
 
 def main() -> None:
-    storage = Path(tempfile.mkdtemp(prefix="meridian-browser-test-"))
+    def stop(_signum, _frame):
+        raise SystemExit(0)
+
+    signal.signal(signal.SIGTERM, stop)
+    with tempfile.TemporaryDirectory(prefix="meridian-browser-test-") as directory:
+        run_fixture(Path(directory))
+
+
+def run_fixture(storage: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    frontend = storage / "frontend"
+    frontend.mkdir()
+    subprocess.run(["node", str(root / "scripts" / "build.mjs"), str(frontend)], check=True, cwd=root)
     # Keep the browser fixture deterministic even when the verifier uses
     # production environment settings.
     os.environ["MERIDIAN_ENV"] = "test"
     os.environ.pop("MERIDIAN_TRUSTED_HOSTS", None)
     os.environ.pop("MERIDIAN_ALLOWED_ORIGINS", None)
-    os.environ["MERIDIAN_FRONTEND_DIR"] = str(Path(__file__).resolve().parents[1] / "frontend" / "dist")
+    os.environ["MERIDIAN_FRONTEND_DIR"] = str(frontend)
     app = create_app({
         "TESTING": True,
         "DATABASE_PATH": storage / "meridian.sqlite3",
