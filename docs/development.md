@@ -4,6 +4,8 @@
 
 ## 安装开发依赖
 
+以下命令在 Linux x86_64 上复现 CI 环境。
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -12,6 +14,8 @@ python -m pip install --require-hashes -r requirements-dev.lock
 
 `requirements-dev.in` 保存直接开发依赖，`requirements-dev.txt` 是兼容安装入口。修改 `.in` 后使用
 `requirements-dev.lock` 文件头记录的命令重新生成锁文件。
+
+Intel macOS 的本地试用安装见 [README](../README.md#本地启动)。该平台的 ONNX Runtime 可用版本与 Linux 锁文件不同。开发锁文件及依赖审计使用 Linux x86_64 环境。
 
 ## 后端质量检查
 

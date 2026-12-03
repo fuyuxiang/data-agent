@@ -70,16 +70,30 @@
 
 ### 本地启动
 
-macOS / Linux：
+先在 macOS 或 Linux 中准备虚拟环境。
 
 ```bash
 git clone https://github.com/fuyuxiang/data-agent.git
 cd data-agent
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+Linux x86_64 使用 CI 的哈希锁文件。
+
+```bash
 python -m pip install --require-hashes -r requirements.lock
 python app.py
 ```
+
+macOS 使用依赖声明解析当前平台可用的包。Linux 锁定的 ONNX Runtime 版本缺少 Intel macOS 安装包。如果 pip 需要编译 `cryptography`，请先准备 C、Rust 和 OpenSSL 开发工具链。参见 [ONNX Runtime 安装包](https://pypi.org/project/onnxruntime/1.29.0/#files)和 [cryptography 安装指南](https://cryptography.io/en/stable/installation/)。
+
+```bash
+python -m pip install -r requirements.txt
+python app.py
+```
+
+macOS 的安装结果取决于当时可用的包及系统工具链。需要按哈希复现 CI 环境时，使用上面的 Linux x86_64 路径。
 
 Windows PowerShell：
 
