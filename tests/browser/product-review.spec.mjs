@@ -30,12 +30,14 @@ test('接入和删除数据后无须刷新即可在工作台使用正确范围',
 });
 
 test('修改指标定义后清除旧试算，使用新名称重新查询', async ({ page }) => {
-  const model = (await (await page.request.get('/api/semantic/models')).json()).items[0];
+  const model = (await (await page.request.get('/api/semantic/models')).json()).items
+    .find(item => item.name === '销售月度事实模型');
+  expect(model).toBeTruthy();
   const name = `review_metric_${Date.now()}`;
   const created = await page.request.post('/api/semantic/metrics', { data: {
     name, label: '审查指标', model_id: model.id, measure: model.measures[0].name, status: 'approved',
   } });
-  expect(created.ok()).toBe(true);
+  await expect(created).toBeOK();
   const metric = (await created.json()).item;
   await page.goto('/#/admin/metrics');
   await page.getByPlaceholder('搜索指标名称、口径或同义词').fill(name);
