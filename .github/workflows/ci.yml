@@ -84,10 +84,12 @@ jobs:
           npm run build
           node --check frontend/dist/src/app.js
           node --check frontend/dist/src/api.js
+      - name: Verify browser integration
+        run: npm run test:browser
       - name: Run aggregate code/function verifier
         env:
           MERIDIAN_DATABASE_ALLOW_PRIVATE_NETWORK: "1"
           MERIDIAN_DATABASE_HOST_ALLOWLIST: 127.0.0.1
           MERIDIAN_TEST_POSTGRES_URL: postgresql+psycopg2://meridian:meridian-ci-password@127.0.0.1:5432/meridian
           MERIDIAN_TEST_MYSQL_URL: mysql+pymysql://meridian:MeridianCI2026_Pass@127.0.0.1:3306/meridian
-        run: python scripts/verify_advanced_agent.py --profile ci
+        run: python scripts/verify_advanced_agent.py --profile ci --browser-verified

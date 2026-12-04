@@ -117,7 +117,7 @@ def probe(check_id: str, url: str, validator=None) -> Result:
         return Result(check_id, "BLOCKED", f"无法连接真实端点 {url}: {exc}", duration_seconds=round(time.monotonic() - started, 3))
 
 
-def ci() -> list[Result]:
+def ci(*, browser_verified: bool = False) -> list[Result]:
     test_environment = (
         "MERIDIAN_ENV", "MERIDIAN_SECRET_KEY", "MERIDIAN_ENCRYPTION_KEY", "MERIDIAN_BACKUP_KEY",
         "MERIDIAN_BOOTSTRAP_TOKEN", "MERIDIAN_METRICS_TOKEN",
@@ -125,7 +125,7 @@ def ci() -> list[Result]:
         "MERIDIAN_ALLOW_PRIVATE_NETWORK", "MERIDIAN_DATABASE_HOST_ALLOWLIST",
         "MERIDIAN_DATABASE_ALLOW_PRIVATE_NETWORK", "MERIDIAN_TEST_POSTGRES_URL", "MERIDIAN_TEST_MYSQL_URL",
     )
-    return [
+    results = [
         command("python-compile", [
             sys.executable, "-m", "compileall", "-q", "backend", "scripts", "app.py",
         ]),
@@ -149,8 +149,12 @@ def ci() -> list[Result]:
         command("frontend-dependency-audit", ["npm", "audit", "--audit-level=high"]),
         command("eval-contracts", [sys.executable, "scripts/validate_eval_contracts.py"]),
         *local_analysis_integration(),
-        *browser_integration(unset=test_environment),
     ]
+    if browser_verified:
+        results.append(Result("browser-integration", "PASS", "已由前置 CI 浏览器测试步骤验证"))
+    else:
+        results.extend(browser_integration(unset=test_environment))
+    return results
 
 
 def repository_audit() -> list[Result]:
@@ -341,9 +345,9 @@ def browser_integration(*, unset: tuple[str, ...]) -> list[Result]:
     return [command("browser-integration", ["npm", "run", "test:browser"], unset=unset)]
 
 
-def execute(profile: str) -> list[Result]:
+def execute(profile: str, *, browser_verified: bool = False) -> list[Result]:
     if profile == "ci":
-        return ci()
+        return ci(browser_verified=browser_verified)
     if profile == "repository-audit":
         return repository_audit()
     if profile == "warehouse-reference":
@@ -384,8 +388,11 @@ def main() -> int:
         "live-model", "notification", "migration-restore", "release",
     ))
     parser.add_argument("--output-dir", type=Path, default=ROOT / "artifacts/verification")
+    parser.add_argument("--browser-verified", action="store_true", help="Reuse a successful browser test step in the CI job")
     args = parser.parse_args()
-    results = execute(args.profile)
+    if args.browser_verified and args.profile != "ci":
+        parser.error("--browser-verified requires --profile ci")
+    results = execute(args.profile, browser_verified=args.browser_verified)
     payload = write_report(args.profile, results, args.output_dir)
     if os.getenv("GITHUB_ACTIONS") == "true":
         for result in results:
