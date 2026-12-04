@@ -172,8 +172,8 @@ Windows 启动脚本自动创建虚拟环境、安装依赖并检查前端资源
 
 ## 许可与贡献
 
-本项目原创代码采用 [PolyForm Noncommercial License 1.0.0](LICENSE)，允许许可证规定的非商业用途。超出许可范围的商业用途需事先取得另行授权，请联系仓库维护者。
+本项目原创代码采用 [GNU Affero General Public License v3.0](LICENSE)（`AGPL-3.0-only`）。
 
-此前已按其他许可证授予的权利不受本次更新影响。
+
 
 欢迎通过 [Issues](https://github.com/fuyuxiang/data-agent/issues) 提交可复现的问题与改进建议。报告问题时请附环境、复现步骤、预期行为及脱敏日志；提交代码前请先通过 Issue 沟通，并确认贡献与授权规则。请勿提交真实业务数据、凭据或备份。
