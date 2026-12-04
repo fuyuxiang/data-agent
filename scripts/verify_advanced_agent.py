@@ -387,6 +387,11 @@ def main() -> int:
     args = parser.parse_args()
     results = execute(args.profile)
     payload = write_report(args.profile, results, args.output_dir)
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        for result in results:
+            if result.status != "PASS":
+                detail = result.detail.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                print(f"::error title={result.id}::{result.status}: {detail}")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0 if payload["status"] == "PASS" else 1
 
