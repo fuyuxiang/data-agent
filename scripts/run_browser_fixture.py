@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -22,9 +23,17 @@ def main() -> None:
 
 def run_fixture(storage: Path) -> None:
     root = Path(__file__).resolve().parents[1]
+    node = shutil.which("node")
+    if node is None:
+        raise RuntimeError("Node.js is required to build the browser fixture.")
     frontend = storage / "frontend"
     frontend.mkdir()
-    subprocess.run(["node", str(root / "scripts" / "build.mjs"), str(frontend)], check=True, cwd=root)
+    # The fixture runs a repository script with a temporary output directory.
+    subprocess.run(  # noqa: S603
+        [str(Path(node).resolve()), str(root / "scripts" / "build.mjs"), str(frontend)],
+        check=True,
+        cwd=root,
+    )
     # Keep the browser fixture deterministic even when the verifier uses
     # production environment settings.
     os.environ["MERIDIAN_ENV"] = "test"
