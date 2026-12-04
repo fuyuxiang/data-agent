@@ -14,7 +14,7 @@ export default defineConfig({
   timeout: 30_000,
   fullyParallel: false,
   workers: 1,
-  reporter: [['line']],
+  reporter: process.env.GITHUB_ACTIONS ? [['line'], ['github']] : [['line']],
   use: {
     baseURL: `http://127.0.0.1:${fixturePort}`,
     browserName: 'chromium',
