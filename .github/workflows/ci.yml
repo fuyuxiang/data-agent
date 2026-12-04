@@ -82,7 +82,6 @@ jobs:
           npm run check
           npm run test:frontend
           npm run build
-          npm run test:browser
           node --check frontend/dist/src/app.js
           node --check frontend/dist/src/api.js
       - name: Run aggregate code/function verifier

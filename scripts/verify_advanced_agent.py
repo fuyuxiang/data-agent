@@ -149,7 +149,7 @@ def ci() -> list[Result]:
         command("frontend-dependency-audit", ["npm", "audit", "--audit-level=high"]),
         command("eval-contracts", [sys.executable, "scripts/validate_eval_contracts.py"]),
         *local_analysis_integration(),
-        *browser_integration(),
+        *browser_integration(unset=test_environment),
     ]
 
 
@@ -334,11 +334,11 @@ def local_analysis_integration() -> list[Result]:
             return [Result("local-analysis-integration", "FAIL", f"本地分析作业失败：{exc}")]
 
 
-def browser_integration() -> list[Result]:
+def browser_integration(*, unset: tuple[str, ...]) -> list[Result]:
     package = ROOT / "node_modules" / "@playwright" / "test" / "package.json"
     if not package.is_file():
         return [Result("browser-integration", "BLOCKED", "Playwright 固定依赖未安装")]
-    return [command("browser-integration", ["npm", "run", "test:browser"])]
+    return [command("browser-integration", ["npm", "run", "test:browser"], unset=unset)]
 
 
 def execute(profile: str) -> list[Result]:
